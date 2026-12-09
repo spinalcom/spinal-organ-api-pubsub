@@ -31,5 +31,5 @@ var IScope;
     IScope["not_in_context"] = "not_in_context";
     IScope["tree_in_context"] = "tree_in_context";
     IScope["tree_not_in_context"] = "tree_not_in_context";
-})(IScope = exports.IScope || (exports.IScope = {}));
+})(IScope || (exports.IScope = IScope = {}));
 //# sourceMappingURL=ISubscribeOptions.js.map

@@ -22,21 +22,45 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SessionStore = void 0;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
-const path = require("path");
+const path = __importStar(require("path"));
 const models_1 = require("../models");
-const cron = require("node-cron");
+const cron = __importStar(require("node-cron"));
 const storeName = 'pubsubStore.db';
 class SessionStore {
     constructor() { }
@@ -53,19 +77,15 @@ class SessionStore {
             return store;
         });
     }
-    getSubscribedData(userId) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (!this.store)
-                return [];
-            const data = yield this.store.getUserStoreLst(userId);
-            return (data && data.get()) || [];
-        });
+    async getSubscribedData(userId) {
+        if (!this.store)
+            return [];
+        const data = await this.store.getUserStoreLst(userId);
+        return (data && data.get()) || [];
     }
-    saveSubscriptionData(userId, data) {
-        return __awaiter(this, void 0, void 0, function* () {
-            // return this.store.addToStore(userId, data); // uncomment this line to save data
-            return;
-        });
+    async saveSubscriptionData(userId, data) {
+        // return this.store.addToStore(userId, data); // uncomment this line to save data
+        return;
     }
     deleteSubscriptionData(userId, data) {
         if (!Array.isArray(data))

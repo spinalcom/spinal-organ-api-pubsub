@@ -1,24 +1,22 @@
 {
-    "compilerOptions": {
-      "skipLibCheck": true,
-      "target": "es6",
-      "module": "commonjs",
-      "outDir": "dist",
-      "declarationDir": "./declarations",
-      "esModuleInterop": false,
-      "typeRoots": [
-        "node_modules/@types",
-        "src/types",
-        "jest"
-      ],
-      "declaration": true,
-      "sourceMap": true
-    },
-    "include": [
-      "src/**/*.ts",
-    ],
-    "exclude": [
-      "node_modules"
-    ]
-  }
-  
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "target": "es2022",
+    "useDefineForClassFields": false,
+    "module": "commonjs",
+    "moduleResolution": "bundler",
+    "strict": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "declarationDir": "./declarations",
+    "types": ["node"],
+    "declaration": true,
+    "sourceMap": true
+  },
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

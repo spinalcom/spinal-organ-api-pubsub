@@ -22,15 +22,39 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.spinalGraphUtils = void 0;
 /*
@@ -63,7 +87,7 @@ const spinal_model_timeseries_1 = require("spinal-model-timeseries");
 const interfaces_1 = require("../interfaces");
 const constants_1 = require("../constants");
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
-const lodash = require("lodash");
+const lodash = __importStar(require("lodash"));
 const functions_1 = require("./functions");
 const relationToExclude = [spinal_model_timeseries_1.SpinalTimeSeries.relationName];
 class SpinalGraphUtils {
@@ -79,66 +103,58 @@ class SpinalGraphUtils {
             this.instance = new SpinalGraphUtils();
         return this.instance;
     }
-    init(socketHandler) {
-        return __awaiter(this, void 0, void 0, function* () {
-            this.socketHandler = socketHandler;
-        });
+    async init(socketHandler) {
+        this.socketHandler = socketHandler;
     }
-    bindNode(data) {
-        var _a;
-        return __awaiter(this, void 0, void 0, function* () {
-            try {
-                // const _eventName = data.eventName || data.node.getId().get();
-                const _eventName = (_a = data.node) === null || _a === void 0 ? void 0 : _a.getId().get();
-                // save session data to the database
-                // const sessionId = this.socketHandler._getSessionId(data.socket);
-                // await this.socketHandler.saveSubscriptionData(sessionId, data.eventName, data.subscription_data);
-                // await this.socketHandler.saveSubscriptionData(sessionId, _eventName, data.subscription_data);
-                // end save session data
-                if (data.socket && _eventName && this.socketHandler) {
-                    // const subscription_data =
-                    // data.socket.join(_eventName);
-                    this.socketHandler._joinRoom(data.socket, data.subscription_data, [_eventName]);
-                    data.socket.emit(constants_1.SUBSCRIBED, { error: null, eventNames: [_eventName], options: data.options, status: constants_1.OK_STATUS });
-                }
-                // await this._bindInfoAndElement(data.node, data.context, _eventName, data.options, data.socket);
-                yield this._bindInfoAndElement(data.node, data.context, _eventName, data.options);
+    async bindNode(data) {
+        try {
+            // const _eventName = data.eventName || data.node.getId().get();
+            const _eventName = data.node?.getId().get();
+            // save session data to the database
+            // const sessionId = this.socketHandler._getSessionId(data.socket);
+            // await this.socketHandler.saveSubscriptionData(sessionId, data.eventName, data.subscription_data);
+            // await this.socketHandler.saveSubscriptionData(sessionId, _eventName, data.subscription_data);
+            // end save session data
+            if (data.socket && _eventName && this.socketHandler) {
+                // const subscription_data =
+                // data.socket.join(_eventName);
+                this.socketHandler._joinRoom(data.socket, data.subscription_data, [_eventName]);
+                data.socket.emit(constants_1.SUBSCRIBED, { error: null, eventNames: [_eventName], options: data.options, status: constants_1.OK_STATUS });
             }
-            catch (error) {
-                const err_message = error.message;
-                console.error(err_message);
-            }
-        });
+            // await this._bindInfoAndElement(data.node, data.context, _eventName, data.options, data.socket);
+            await this._bindInfoAndElement(data.node, data.context, _eventName, data.options);
+        }
+        catch (error) {
+            const err_message = error.message;
+            console.error(err_message);
+        }
     }
-    bindNodeChildren(data) {
-        var _a;
-        return __awaiter(this, void 0, void 0, function* () {
-            try {
-                yield this.bindNode(data);
-                const subscribeChildScope = (_a = data.options) === null || _a === void 0 ? void 0 : _a.subscribeChildScope;
-                switch (subscribeChildScope) {
-                    case interfaces_1.IScope.in_context:
-                        yield this._browseChildInContext(data);
-                        break;
-                    case interfaces_1.IScope.tree_in_context:
-                        yield this.browseContextTree(data);
-                        break;
-                    case interfaces_1.IScope.not_in_context:
-                        yield this.browseChildNotInContext(data);
-                        break;
-                    case interfaces_1.IScope.all:
-                        yield this._browseAllChild(data);
-                        break;
-                    case interfaces_1.IScope.tree_not_in_context:
-                        yield this.browseTreeNotInContext(data);
-                        break;
-                }
+    async bindNodeChildren(data) {
+        try {
+            await this.bindNode(data);
+            const subscribeChildScope = data.options?.subscribeChildScope;
+            switch (subscribeChildScope) {
+                case interfaces_1.IScope.in_context:
+                    await this._browseChildInContext(data);
+                    break;
+                case interfaces_1.IScope.tree_in_context:
+                    await this.browseContextTree(data);
+                    break;
+                case interfaces_1.IScope.not_in_context:
+                    await this.browseChildNotInContext(data);
+                    break;
+                case interfaces_1.IScope.all:
+                    await this._browseAllChild(data);
+                    break;
+                case interfaces_1.IScope.tree_not_in_context:
+                    await this.browseTreeNotInContext(data);
+                    break;
             }
-            catch (error) {
-                const err_message = error.message;
-                console.error(err_message);
-            }
-        });
+        }
+        catch (error) {
+            const err_message = error.message;
+            console.error(err_message);
+        }
     }
     browseContextTree(data) {
         if (!data.node || !data.context)
@@ -150,62 +166,52 @@ class SpinalGraphUtils {
             return false;
         });
     }
-    browseChildNotInContext(data) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (!data.node)
-                throw new Error("Node must be provided to browse child not in context");
-            this._activeEventSender(data.node);
-            const eventName = data.node.getId().get();
-            const relations = this._getRelationNameNotInContext(data.node);
-            const relationFiltered = relations.filter((el) => relationToExclude.indexOf(el) !== -1);
-            const children = yield data.node.getChildren(relationFiltered);
-            this._bindNodeChildrenLoop(children, eventName, data);
-        });
+    async browseChildNotInContext(data) {
+        if (!data.node)
+            throw new Error("Node must be provided to browse child not in context");
+        this._activeEventSender(data.node);
+        const eventName = data.node.getId().get();
+        const relations = this._getRelationNameNotInContext(data.node);
+        const relationFiltered = relations.filter((el) => relationToExclude.indexOf(el) !== -1);
+        const children = await data.node.getChildren(relationFiltered);
+        this._bindNodeChildrenLoop(children, eventName, data);
     }
-    browseTreeNotInContext(data) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (!data.node)
-                throw new Error("Node must be provided to browse tree not in context");
-            const nodes = yield this._getTreeNotInContext(data.node);
-            const temp = Object.assign({ context: null }, data);
-            for (const n of nodes) {
-                const eventName = n.getId().get();
-                this._bindNodeChildrenLoop([n], eventName, temp);
-            }
-        });
+    async browseTreeNotInContext(data) {
+        if (!data.node)
+            throw new Error("Node must be provided to browse tree not in context");
+        const nodes = await this._getTreeNotInContext(data.node);
+        const temp = Object.assign({ context: null }, data);
+        for (const n of nodes) {
+            const eventName = n.getId().get();
+            this._bindNodeChildrenLoop([n], eventName, temp);
+        }
     }
-    _browseAllChild(data) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (!data.node)
-                throw new Error("Node must be provided to browse all child");
-            this._activeEventSender(data.node);
-            const eventName = data.node.getId().get();
-            const relationNames = this._getRelationNames(data.node);
-            const children = yield data.node.getChildren(relationNames.filter((el) => relationToExclude.indexOf(el) !== -1));
-            const temp = Object.assign({ context: null }, data);
-            this._bindNodeChildrenLoop(children, eventName, temp);
-        });
+    async _browseAllChild(data) {
+        if (!data.node)
+            throw new Error("Node must be provided to browse all child");
+        this._activeEventSender(data.node);
+        const eventName = data.node.getId().get();
+        const relationNames = this._getRelationNames(data.node);
+        const children = await data.node.getChildren(relationNames.filter((el) => relationToExclude.indexOf(el) !== -1));
+        const temp = Object.assign({ context: null }, data);
+        this._bindNodeChildrenLoop(children, eventName, temp);
     }
-    _browseChildInContext(data) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (!data.node || !data.context)
-                throw new Error("Node and context must be provided to browse child in context");
-            this._activeEventSender(data.node);
-            // const eventName = `${data.context.getId().get()}:${data.node.getId().get()}`;
-            const eventName = data.node.getId().get();
-            const children = yield data.node.getChildrenInContext(data.context);
-            this._bindNodeChildrenLoop(children, eventName, data);
-        });
+    async _browseChildInContext(data) {
+        if (!data.node || !data.context)
+            throw new Error("Node and context must be provided to browse child in context");
+        this._activeEventSender(data.node);
+        // const eventName = `${data.context.getId().get()}:${data.node.getId().get()}`;
+        const eventName = data.node.getId().get();
+        const children = await data.node.getChildrenInContext(data.context);
+        this._bindNodeChildrenLoop(children, eventName, data);
     }
-    rebindAllNodes() {
-        return __awaiter(this, void 0, void 0, function* () {
-            this._unbindAllNodes();
-            const idsIter = this.nodeBinded.keys();
-            let item = idsIter.next();
-            for (; !item.done; item = idsIter.next()) {
-                yield this._rebindNode(item.value);
-            }
-        });
+    async rebindAllNodes() {
+        this._unbindAllNodes();
+        const idsIter = this.nodeBinded.keys();
+        let item = idsIter.next();
+        for (; !item.done; item = idsIter.next()) {
+            await this._rebindNode(item.value);
+        }
     }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////
     //                                      PRIVATE                                                          //
@@ -223,38 +229,34 @@ class SpinalGraphUtils {
             this.bindNodeChildren(childData);
         }
     }
-    _getTreeNotInContext(start) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const nodes = [];
-            let queue = [start];
-            while (queue.length > 0) {
-                const node = queue.pop();
-                if (!node)
-                    continue;
-                nodes.push(node);
-                const relations = this._getRelationNameNotInContext(node);
-                const relationFiltered = relations.filter((el) => relationToExclude.indexOf(el) !== -1);
-                const children = yield (node === null || node === void 0 ? void 0 : node.getChildren(relationFiltered));
-                queue = queue.concat(children);
-            }
-            return nodes;
-        });
+    async _getTreeNotInContext(start) {
+        const nodes = [];
+        let queue = [start];
+        while (queue.length > 0) {
+            const node = queue.pop();
+            if (!node)
+                continue;
+            nodes.push(node);
+            const relations = this._getRelationNameNotInContext(node);
+            const relationFiltered = relations.filter((el) => relationToExclude.indexOf(el) !== -1);
+            const children = await node?.getChildren(relationFiltered);
+            queue = queue.concat(children);
+        }
+        return nodes;
     }
-    _rebindNode(nodeId) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const data = this.nodeBinded.get(nodeId);
-            if (!data)
-                return;
-            for (const event in data) {
-                if (Object.prototype.hasOwnProperty.call(data, event)) {
-                    const { server_id, context_id, eventName, options } = data[event];
-                    const node = spinal_core_connectorjs_1.FileSystem._objects[server_id];
-                    const context = context_id && spinal_core_connectorjs_1.FileSystem._objects[context_id];
-                    if (node)
-                        yield this.bindNode({ node, context, options, eventName });
-                }
+    async _rebindNode(nodeId) {
+        const data = this.nodeBinded.get(nodeId);
+        if (!data)
+            return;
+        for (const event in data) {
+            if (Object.prototype.hasOwnProperty.call(data, event)) {
+                const { server_id, context_id, eventName, options } = data[event];
+                const node = spinal_core_connectorjs_1.FileSystem._objects[server_id];
+                const context = context_id && spinal_core_connectorjs_1.FileSystem._objects[context_id];
+                if (node)
+                    await this.bindNode({ node, context, options, eventName });
             }
-        });
+        }
     }
     _getRelationNameNotInContext(node) {
         const relationKeys = node.children.keys();
@@ -277,35 +279,32 @@ class SpinalGraphUtils {
         }
         return relations;
     }
-    _bindInfoAndElement(node, context, eventName, options = {}) {
-        var _a, _b;
-        return __awaiter(this, void 0, void 0, function* () {
-            const nodeId = node.getId().get();
-            let info = node.info;
-            let element = yield node.getElement(true);
-            // callback to send the socket event
-            const callbackDebounce = lodash.debounce(() => __awaiter(this, void 0, void 0, function* () {
-                if (!this.socketHandler)
-                    return;
-                console.log(`[${info.name.get()}] change has been detected in spinalCore`);
-                const socketEventData = yield this._getSocketEventData(node, info, element, options);
-                yield this.socketHandler.sendSocketEvent(node, socketEventData, eventName);
-            }), 1000);
-            const _temp = this.nodeBinded.get(nodeId);
-            // check if the node is already binded
-            if (_temp && ((_b = (_a = _temp[eventName]) === null || _a === void 0 ? void 0 : _a.bindProcesses) === null || _b === void 0 ? void 0 : _b.length) > 0) {
-                callbackDebounce();
+    async _bindInfoAndElement(node, context, eventName, options = {}) {
+        const nodeId = node.getId().get();
+        let info = node.info;
+        let element = await node.getElement(true);
+        // callback to send the socket event
+        const callbackDebounce = lodash.debounce(async () => {
+            if (!this.socketHandler)
                 return;
-            }
-            // bind info and element
-            let infoProcess = info.bind(callbackDebounce, true);
-            const processes = [infoProcess];
-            if (element) {
-                const elementProcess = element.bind(callbackDebounce, true);
-                processes.push(elementProcess);
-            }
-            this._addNodeToBindedNode(node, context, eventName, options, processes);
-        });
+            console.log(`[${info.name.get()}] change has been detected in spinalCore`);
+            const socketEventData = await this._getSocketEventData(node, info, element, options);
+            await this.socketHandler.sendSocketEvent(node, socketEventData, eventName);
+        }, 1000);
+        const _temp = this.nodeBinded.get(nodeId);
+        // check if the node is already binded
+        if (_temp && _temp[eventName]?.bindProcesses?.length > 0) {
+            callbackDebounce();
+            return;
+        }
+        // bind info and element
+        let infoProcess = info.bind(callbackDebounce, true);
+        const processes = [infoProcess];
+        if (element) {
+            const elementProcess = element.bind(callbackDebounce, true);
+            processes.push(elementProcess);
+        }
+        this._addNodeToBindedNode(node, context, eventName, options, processes);
     }
     _addNodeToBindedNode(node, context, eventName, options, processes) {
         const nodeId = node.getId().get();
@@ -318,7 +317,7 @@ class SpinalGraphUtils {
         if (!value) {
             value = {
                 server_id: node._server_id,
-                context_id: context === null || context === void 0 ? void 0 : context._server_id,
+                context_id: context?._server_id,
                 bindProcesses: [],
                 eventName,
                 options,
@@ -329,28 +328,28 @@ class SpinalGraphUtils {
         this.nodeBinded.set(nodeId, registered);
     }
     _listenAddChildEvent() {
-        spinal_env_viewer_plugin_event_emitter_1.spinalEventEmitter.on(spinal_model_graph_1.ADD_CHILD_EVENT, ({ nodeId, childId }) => __awaiter(this, void 0, void 0, function* () {
+        spinal_env_viewer_plugin_event_emitter_1.spinalEventEmitter.on(spinal_model_graph_1.ADD_CHILD_EVENT, async ({ nodeId, childId }) => {
             const contextId = undefined;
-            const node = yield this._callbackListen(nodeId, childId, contextId, nodeId, [interfaces_1.IScope.all, interfaces_1.IScope.not_in_context]);
+            const node = await this._callbackListen(nodeId, childId, contextId, nodeId, [interfaces_1.IScope.all, interfaces_1.IScope.not_in_context]);
             if (node instanceof spinal_env_viewer_graph_service_1.SpinalNode && this.socketHandler) {
                 let action = { name: constants_1.EVENT_NAMES.addChild, parentId: nodeId, nodeId: childId };
-                yield this.socketHandler.sendSocketEvent(node, contextId, nodeId, action);
+                await this.socketHandler.sendSocketEvent(node, contextId, nodeId, action);
             }
-        }));
+        });
     }
     _listenAddChildInContextEvent() {
-        spinal_env_viewer_plugin_event_emitter_1.spinalEventEmitter.on(spinal_model_graph_1.ADD_CHILD_IN_CONTEXT_EVENT, ({ nodeId, childId, contextId }) => __awaiter(this, void 0, void 0, function* () {
-            const node = yield this._callbackListen(nodeId, childId, contextId, nodeId, [interfaces_1.IScope.all, interfaces_1.IScope.not_in_context]);
+        spinal_env_viewer_plugin_event_emitter_1.spinalEventEmitter.on(spinal_model_graph_1.ADD_CHILD_IN_CONTEXT_EVENT, async ({ nodeId, childId, contextId }) => {
+            const node = await this._callbackListen(nodeId, childId, contextId, nodeId, [interfaces_1.IScope.all, interfaces_1.IScope.not_in_context]);
             if (node instanceof spinal_env_viewer_graph_service_1.SpinalNode && this.socketHandler) {
                 const eventName = `${contextId}:${nodeId}`;
                 let action = { name: constants_1.EVENT_NAMES.addChildInContext, parentId: nodeId, nodeId: childId, contextId };
                 let updateData = undefined;
-                yield this.socketHandler.sendSocketEvent(node, updateData, eventName, action);
+                await this.socketHandler.sendSocketEvent(node, updateData, eventName, action);
             }
-        }));
+        });
     }
     _listenRemoveChildEvent() {
-        spinal_env_viewer_plugin_event_emitter_1.spinalEventEmitter.on(spinal_model_graph_1.REMOVE_CHILD_EVENT, ({ nodeId, childId }) => __awaiter(this, void 0, void 0, function* () {
+        spinal_env_viewer_plugin_event_emitter_1.spinalEventEmitter.on(spinal_model_graph_1.REMOVE_CHILD_EVENT, async ({ nodeId, childId }) => {
             const data = this.nodeBinded.get(nodeId);
             if (!data)
                 return;
@@ -359,11 +358,11 @@ class SpinalGraphUtils {
             const action = { name: constants_1.EVENT_NAMES.childRemoved, parentId: nodeId, nodeId: childId };
             let updateData = undefined;
             if (this.socketHandler)
-                yield this.socketHandler.sendSocketEvent(node, updateData, event, action);
-        }));
+                await this.socketHandler.sendSocketEvent(node, updateData, event, action);
+        });
     }
     _listenAddChildrenEvent() {
-        spinal_env_viewer_plugin_event_emitter_1.spinalEventEmitter.on(spinal_model_graph_1.REMOVE_CHILDREN_EVENT, ({ nodeId, childrenIds }) => __awaiter(this, void 0, void 0, function* () {
+        spinal_env_viewer_plugin_event_emitter_1.spinalEventEmitter.on(spinal_model_graph_1.REMOVE_CHILDREN_EVENT, async ({ nodeId, childrenIds }) => {
             const data = this.nodeBinded.get(nodeId);
             if (!data)
                 return;
@@ -372,8 +371,8 @@ class SpinalGraphUtils {
             const action = { name: constants_1.EVENT_NAMES.childrenRemoved, parentId: nodeId, nodeIds: childrenIds };
             let updateData = undefined;
             if (this.socketHandler)
-                yield this.socketHandler.sendSocketEvent(node, updateData, event, action);
-        }));
+                await this.socketHandler.sendSocketEvent(node, updateData, event, action);
+        });
     }
     _activeEventSender(node) {
         if (node.info.activeEventSender)
@@ -381,35 +380,31 @@ class SpinalGraphUtils {
         else
             node.info.add_attr({ activeEventSender: true });
     }
-    _findNode(childId, parentId) {
-        return __awaiter(this, void 0, void 0, function* () {
-            let node = spinal_env_viewer_graph_service_1.SpinalGraphService.getRealNode(childId);
-            if (!node && parentId) {
-                const parentNode = spinal_env_viewer_graph_service_1.SpinalGraphService.getRealNode(parentId);
-                if (parentNode) {
-                    const children = yield parentNode.getChildren();
-                    node = children.find((el) => el.getId().get() === childId);
-                }
+    async _findNode(childId, parentId) {
+        let node = spinal_env_viewer_graph_service_1.SpinalGraphService.getRealNode(childId);
+        if (!node && parentId) {
+            const parentNode = spinal_env_viewer_graph_service_1.SpinalGraphService.getRealNode(parentId);
+            if (parentNode) {
+                const children = await parentNode.getChildren();
+                node = children.find((el) => el.getId().get() === childId);
             }
-            return node;
-        });
+        }
+        return node;
     }
-    _callbackListen(nodeId, childId, contextId, eventName, bindTypes) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const data = this.nodeBinded.get(nodeId);
-            if (!data)
-                return;
-            const _bindTypes = data.bindTypes;
-            const found = bindTypes.find((el) => _bindTypes[el]);
-            if (!found)
-                return;
-            const node = yield this._findNode(nodeId, childId);
-            if (!(node instanceof spinal_env_viewer_graph_service_1.SpinalNode))
-                return;
-            const context = contextId && spinal_env_viewer_graph_service_1.SpinalGraphService.getRealNode(contextId);
-            this.bindNode({ node, context, options: {}, eventName });
-            return node;
-        });
+    async _callbackListen(nodeId, childId, contextId, eventName, bindTypes) {
+        const data = this.nodeBinded.get(nodeId);
+        if (!data)
+            return;
+        const _bindTypes = data.bindTypes;
+        const found = bindTypes.find((el) => _bindTypes[el]);
+        if (!found)
+            return;
+        const node = await this._findNode(nodeId, childId);
+        if (!(node instanceof spinal_env_viewer_graph_service_1.SpinalNode))
+            return;
+        const context = contextId && spinal_env_viewer_graph_service_1.SpinalGraphService.getRealNode(contextId);
+        this.bindNode({ node, context, options: {}, eventName });
+        return node;
     }
     _unbindAllNodes() {
         this.nodeBinded.forEach((value, key) => {
@@ -435,21 +430,24 @@ class SpinalGraphUtils {
         const models = process._models;
         return models.forEach((el) => el.unbind(process));
     }
-    _getSocketEventData(node, info, element, options) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const isTicket = (0, functions_1.isTicketNode)(node === null || node === void 0 ? void 0 : node.getType().get());
-            let useAttributes = options === null || options === void 0 ? void 0 : options.attributes;
-            let attributes = {};
-            let ticketAttributes = {};
-            if (useAttributes || isTicket) {
-                attributes = yield (0, functions_1._getAttributes)(node);
-                ticketAttributes = (0, functions_1.getAndFormatTicketAttributes)(attributes);
-            }
-            let infoFormatted = info.get();
-            if (isTicket)
-                infoFormatted = Object.assign(Object.assign({}, infoFormatted), (ticketAttributes || {})); // add ticket attributes to info if the node is a ticket
-            return Object.assign({ dynamicId: node._server_id, info: infoFormatted, element: element === null || element === void 0 ? void 0 : element.get() }, (useAttributes ? { attributes } : {}));
-        });
+    async _getSocketEventData(node, info, element, options) {
+        const isTicket = (0, functions_1.isTicketNode)(node?.getType().get());
+        let useAttributes = options?.attributes;
+        let attributes = {};
+        let ticketAttributes = {};
+        if (useAttributes || isTicket) {
+            attributes = await (0, functions_1._getAttributes)(node);
+            ticketAttributes = (0, functions_1.getAndFormatTicketAttributes)(attributes);
+        }
+        let infoFormatted = info.get();
+        if (isTicket)
+            infoFormatted = { ...infoFormatted, ...(ticketAttributes || {}) }; // add ticket attributes to info if the node is a ticket
+        return {
+            dynamicId: node._server_id,
+            info: infoFormatted,
+            element: element?.get(),
+            ...(useAttributes ? { attributes } : {}),
+        };
     }
 }
 exports.spinalGraphUtils = SpinalGraphUtils.getInstance();

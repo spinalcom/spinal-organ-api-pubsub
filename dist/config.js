@@ -24,13 +24,13 @@
  */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.config = void 0;
-require("dotenv").config();
+require("dotenv").config({ quiet: true }); // dotenv 17+ logs a line by default
 exports.config = {
     spinalConnector: {
-        user: process.env.SPINAL_USER_ID || "EDIT_ME",
-        password: process.env.SPINAL_PASSWORD || "EDIT_ME",
+        user: process.env.SPINAL_USER_ID || "EDIT_ME", // user id
+        password: process.env.SPINAL_PASSWORD || "EDIT_ME", // user password
         protocol: process.env.SPINALHUB_PROTOCOL,
-        host: process.env.SPINALHUB_HOST || "localhost",
+        host: process.env.SPINALHUB_HOST || "localhost", // can be an ip address
         port: process.env.SPINALHUB_PORT || 10120, // port
     },
     server: {

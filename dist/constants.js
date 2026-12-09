@@ -40,5 +40,5 @@ var EVENT_NAMES;
     EVENT_NAMES["childRemoved"] = "childRemoved";
     EVENT_NAMES["childrenRemoved"] = "childrenRemoved";
     EVENT_NAMES["addChildInContext"] = "addChildInContext";
-})(EVENT_NAMES = exports.EVENT_NAMES || (exports.EVENT_NAMES = {}));
+})(EVENT_NAMES || (exports.EVENT_NAMES = EVENT_NAMES = {}));
 //# sourceMappingURL=constants.js.map

@@ -22,27 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-var __await = (this && this.__await) || function (v) { return this instanceof __await ? (this.v = v, this) : new __await(v); }
-var __asyncGenerator = (this && this.__asyncGenerator) || function (thisArg, _arguments, generator) {
-    if (!Symbol.asyncIterator) throw new TypeError("Symbol.asyncIterator is not defined.");
-    var g = generator.apply(thisArg, _arguments || []), i, q = [];
-    return i = {}, verb("next"), verb("throw"), verb("return"), i[Symbol.asyncIterator] = function () { return this; }, i;
-    function verb(n) { if (g[n]) i[n] = function (v) { return new Promise(function (a, b) { q.push([n, v, a, b]) > 1 || resume(n, v); }); }; }
-    function resume(n, v) { try { step(g[n](v)); } catch (e) { settle(q[0][3], e); } }
-    function step(r) { r.value instanceof __await ? Promise.resolve(r.value.v).then(fulfill, reject) : settle(q[0][2], r); }
-    function fulfill(value) { resume("next", value); }
-    function reject(value) { resume("throw", value); }
-    function settle(f, v) { if (f(v), q.shift(), q.length) resume(q[0][0], q[0][1]); }
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Middleware = void 0;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
@@ -66,32 +45,28 @@ class Middleware {
             this.iteratorGraph = this.geneGraph();
         }
     }
-    geneGraph() {
-        return __asyncGenerator(this, arguments, function* geneGraph_1() {
-            const init = new Promise((resolve, reject) => {
-                spinal_core_connectorjs_1.spinalCore.load(this.conn, this.config.file.path, (graph) => {
-                    resolve(graph);
-                }, () => {
-                    console.error(`File does not exist in location ${config_1.config.file.path}`);
-                    reject();
-                });
+    async *geneGraph() {
+        const init = new Promise((resolve, reject) => {
+            spinal_core_connectorjs_1.spinalCore.load(this.conn, this.config.file.path, (graph) => {
+                resolve(graph);
+            }, () => {
+                console.error(`File does not exist in location ${config_1.config.file.path}`);
+                reject();
             });
-            const graph = yield __await(init);
-            while (true) {
-                yield yield __await(graph);
-            }
         });
+        const graph = await init;
+        while (true) {
+            yield graph;
+        }
     }
-    getNode(nodeId, contextId) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (!isNaN(Number(nodeId))) {
-                const node = yield this.getNodeWithServerId(nodeId);
-                if (node && node instanceof spinal_model_graph_1.SpinalNode)
-                    spinal_env_viewer_graph_service_1.SpinalGraphService._addNode(node);
-                return node;
-            }
-            return this.getNodeWithStaticId(nodeId.toString(), contextId);
-        });
+    async getNode(nodeId, contextId) {
+        if (!isNaN(Number(nodeId))) {
+            const node = await this.getNodeWithServerId(nodeId);
+            if (node && node instanceof spinal_model_graph_1.SpinalNode)
+                spinal_env_viewer_graph_service_1.SpinalGraphService._addNode(node);
+            return node;
+        }
+        return this.getNodeWithStaticId(nodeId.toString(), contextId);
     }
     getNodeWithServerId(server_id) {
         return new Promise((resolve) => {
@@ -103,62 +78,54 @@ class Middleware {
             });
         });
     }
-    getNodeWithStaticId(nodeId, contextId) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (nodeId === contextId) {
-                return this.getContext(nodeId);
+    async getNodeWithStaticId(nodeId, contextId) {
+        if (nodeId === contextId) {
+            return this.getContext(nodeId);
+        }
+        if (!contextId)
+            throw new Error("ContextId is required when nodeId is not a static id");
+        const context = await this.getContext(contextId);
+        if (!(context instanceof spinal_model_graph_1.SpinalContext))
+            throw new Error("Context not found");
+        const found = await context.findInContext(context, (node, stop) => {
+            if (node.getId().get() === nodeId) {
+                spinal_env_viewer_graph_service_1.SpinalGraphService._addNode(node);
+                if (stop)
+                    stop();
+                return true;
             }
-            if (!contextId)
-                throw new Error("ContextId is required when nodeId is not a static id");
-            const context = yield this.getContext(contextId);
-            if (!(context instanceof spinal_model_graph_1.SpinalContext))
-                throw new Error("Context not found");
-            const found = yield context.findInContext(context, (node, stop) => {
-                if (node.getId().get() === nodeId) {
-                    spinal_env_viewer_graph_service_1.SpinalGraphService._addNode(node);
-                    if (stop)
-                        stop();
-                    return true;
-                }
-                return false;
-            });
-            return Array.isArray(found) ? found[0] : found;
+            return false;
         });
+        return Array.isArray(found) ? found[0] : found;
     }
-    getGraph() {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (!this.iteratorGraph)
-                return;
-            const g = yield this.iteratorGraph.next();
-            return g.value;
-        });
+    async getGraph() {
+        if (!this.iteratorGraph)
+            return;
+        const g = await this.iteratorGraph.next();
+        return g.value;
     }
-    getProfileGraph() {
-        return __awaiter(this, void 0, void 0, function* () {
-            return this.getGraph();
-        });
+    async getProfileGraph() {
+        return this.getGraph();
     }
-    getContext(contextId) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (typeof contextId === "undefined")
-                return;
-            let context = spinal_env_viewer_graph_service_1.SpinalGraphService.getRealNode(contextId.toString());
-            if (context)
-                return context;
-            context = spinal_core_connectorjs_1.FileSystem._objects[Number(contextId)];
-            if (context)
-                return context;
-            const graph = yield this.getGraph();
-            if (!graph)
-                return;
-            const contexts = yield graph.getChildren();
-            for (const ctx of contexts) {
-                if (ctx.getId().get() === contextId || ctx._server_id == contextId) {
-                    spinal_env_viewer_graph_service_1.SpinalGraphService._addNode(ctx);
-                    return ctx;
-                }
+    async getContext(contextId) {
+        if (typeof contextId === "undefined")
+            return;
+        let context = spinal_env_viewer_graph_service_1.SpinalGraphService.getRealNode(contextId.toString());
+        if (context)
+            return context;
+        context = spinal_core_connectorjs_1.FileSystem._objects[Number(contextId)];
+        if (context)
+            return context;
+        const graph = await this.getGraph();
+        if (!graph)
+            return;
+        const contexts = await graph.getChildren();
+        for (const ctx of contexts) {
+            if (ctx.getId().get() === contextId || ctx._server_id == contextId) {
+                spinal_env_viewer_graph_service_1.SpinalGraphService._addNode(ctx);
+                return ctx;
             }
-        });
+        }
     }
 }
 exports.Middleware = Middleware;

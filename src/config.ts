@@ -22,7 +22,7 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-require("dotenv").config();
+require("dotenv").config({ quiet: true }); // dotenv 17+ logs a line by default
 
 export const config = {
   spinalConnector: {

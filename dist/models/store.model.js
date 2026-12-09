@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PubSubStore = void 0;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
@@ -43,49 +34,43 @@ class PubSubStore extends spinal_core_connectorjs_1.Model {
             data: {},
         });
     }
-    addToStore(userSecretId, data) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const storeLst = yield this.getUserStoreLst(userSecretId, true);
-            if (!Array.isArray(data))
-                data = [data];
-            for (let id of data) {
-                const index = this.findIndex(storeLst, id);
-                if (index === -1) {
-                    storeLst.push({
-                        nodeId: id.nodeId,
-                        contextId: id.contextId,
-                        options: id.options,
-                    });
-                }
-                break;
-            }
-            return storeLst;
-        });
-    }
-    deleteToStore(userSecretId, id) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const storeLst = yield this.getUserStoreLst(userSecretId);
-            if (!storeLst)
-                return false;
+    async addToStore(userSecretId, data) {
+        const storeLst = await this.getUserStoreLst(userSecretId, true);
+        if (!Array.isArray(data))
+            data = [data];
+        for (let id of data) {
             const index = this.findIndex(storeLst, id);
-            if (index === -1)
-                return false;
-            const item = storeLst[index];
-            storeLst.remove(item);
-            // const user_ids = this.getIds(userSecretId);
-            // user_ids.splice(index);
-            return true;
-        });
-    }
-    getUserStoreLst(userSecretId, createIfNotExist = false) {
-        return __awaiter(this, void 0, void 0, function* () {
-            let storeLst = yield this._loadUserData(userSecretId);
-            if (!storeLst && createIfNotExist) {
-                storeLst = new spinal_core_connectorjs_1.Lst();
-                this.data.add_attr(userSecretId, new spinal_core_connectorjs_1.Ptr(storeLst));
+            if (index === -1) {
+                storeLst.push({
+                    nodeId: id.nodeId,
+                    contextId: id.contextId,
+                    options: id.options,
+                });
             }
-            return storeLst;
-        });
+            break;
+        }
+        return storeLst;
+    }
+    async deleteToStore(userSecretId, id) {
+        const storeLst = await this.getUserStoreLst(userSecretId);
+        if (!storeLst)
+            return false;
+        const index = this.findIndex(storeLst, id);
+        if (index === -1)
+            return false;
+        const item = storeLst[index];
+        storeLst.remove(item);
+        // const user_ids = this.getIds(userSecretId);
+        // user_ids.splice(index);
+        return true;
+    }
+    async getUserStoreLst(userSecretId, createIfNotExist = false) {
+        let storeLst = await this._loadUserData(userSecretId);
+        if (!storeLst && createIfNotExist) {
+            storeLst = new spinal_core_connectorjs_1.Lst();
+            this.data.add_attr(userSecretId, new spinal_core_connectorjs_1.Ptr(storeLst));
+        }
+        return storeLst;
     }
     reset() {
         for (let key in this.data) {
@@ -94,11 +79,10 @@ class PubSubStore extends spinal_core_connectorjs_1.Model {
         }
     }
     findIndex(userData, id) {
-        var _a, _b;
         for (let i = 0; i < userData.length; i++) {
             const element = userData[i];
-            if (((_a = element.contextId) === null || _a === void 0 ? void 0 : _a.get()) === id.contextId &&
-                ((_b = element.nodeId) === null || _b === void 0 ? void 0 : _b.get()) === id.nodeId) {
+            if (element.contextId?.get() === id.contextId &&
+                element.nodeId?.get() === id.nodeId) {
                 if (!id.options)
                     return i;
                 else if (element.options &&
